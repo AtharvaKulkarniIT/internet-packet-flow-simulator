@@ -8,7 +8,6 @@
 #include "goldberg_tarjan.h"
 #include "mcmf.h"
 #include "boykov_kolmogorov.h"
-#include "min_cut_algorithms.h"
 using namespace std;
 
 int main(int argc, char *argv[])

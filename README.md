@@ -4,81 +4,62 @@ Visualize and simulate internet packet routing using graph-based Max-Flow algori
 
 ---
 
-### 🔧 Setup Instructions
+### Setup and run
 
-#### 1. Clone the Repository
+Install Python 3, Node.js, npm, and a C++17 compiler (`g++`; MinGW-w64 works on Windows).
 
-```bash
-git clone https://github.com/AtharvaKulkarniIT/internet-packet-flow-simulator.git
-cd internet-packet-flow-simulator
+#### Windows (PowerShell)
+
+From the repository root, build the solver and install the API dependencies:
+
+```powershell
+g++ -std=c++17 backend\main.cpp backend\dinic.cpp backend\edmonds_karp.cpp backend\goldberg_tarjan.cpp backend\mcmf.cpp backend\boykov_kolmogorov.cpp -o backend\flow_solver.exe
+python -m pip install -r requirements.txt
 ```
 
----
+Start the API in one terminal:
 
-#### 2. Compile C++ Algorithms
-
-Make sure you have `g++` installed.
-
-```bash
-g++ backend/dinic.cpp -o bin/dinic
-g++ backend/edmonds_karp.cpp -o bin/edmonds_karp
-g++ backend/goldberg_tarjan.cpp -o bin/goldberg_tarjan
-g++ backend/mcmf.cpp -o bin/mcmf
-g++ backend/boykov_kolmogorov.cpp -o bin/boykov_kolmogorov
-```
-
----
-
-#### 3. Install React Frontend
-
-```bash
-cd frontend
-npm install
-```
-
----
-
-#### 4. Start the Flask Server
-
-Make sure Python and Flask are installed.
-
-```bash
-cd server
+```powershell
 python server.py
 ```
 
----
+Start the frontend in another:
 
-#### 5. Start the Frontend
-
-In another terminal:
-
-```bash
+```powershell
 cd frontend
+npm ci
 npm run dev
 ```
 
----
+#### Linux
 
-### 🖥️ Recommended Split Terminal Setup
-
-Split your terminal into 3 panes:
+From the repository root, build the solver and install the API dependencies:
 
 ```bash
-# Pane 1 - Flask Server
-cd server
-python server.py
+g++ -std=c++17 backend/main.cpp backend/dinic.cpp backend/edmonds_karp.cpp backend/goldberg_tarjan.cpp backend/mcmf.cpp backend/boykov_kolmogorov.cpp -o backend/flow_solver
+python3 -m pip install -r requirements.txt
+```
 
-# Pane 2 - Compile C++ once
-cd backend
-g++ dinic.cpp -o ../bin/dinic && g++ edmonds_karp.cpp -o ../bin/edmonds_karp
-g++ goldberg_tarjan.cpp -o ../bin/goldberg_tarjan && g++ mcmf.cpp -o ../bin/mcmf
-g++ boykov_kolmogorov.cpp -o ../bin/boykov_kolmogorov
+Run `python3 server.py` from the repository root, then in another terminal run:
 
-# Pane 3 - React App
+```bash
 cd frontend
+npm ci
 npm run dev
 ```
+
+Open the Vite URL shown in the terminal. The Vite dev server proxies `/run-algo` to the Flask API on port 5000.
+
+#### Docker
+
+Build and run the complete app (frontend, API, and Linux solver) in one container:
+
+```bash
+docker build -t internet-packet-flow-simulator .
+docker run --rm -p 5000:5000 internet-packet-flow-simulator
+```
+
+Open `http://localhost:5000`.
 
 ---
 
@@ -94,13 +75,17 @@ npm run dev
 
 ## ⚙️ Algorithms
 
-| Algorithm             | Description                                         | Time Complexity           | Space Complexity |
-| --------------------- | --------------------------------------------------- | ------------------------- | ---------------- |
-| **Dinic’s**           | Uses BFS + layered DFS to send flow                 | `O(V^2 * E)`              | `O(V + E)`       |
-| **Edmonds-Karp**      | BFS-based Ford-Fulkerson                            | `O(V * E^2)`              | `O(V + E)`       |
-| **Goldberg-Tarjan**   | Push-relabel with height + excess flow              | `O(V^2 * sqrt(E))`        | `O(V^2)`         |
-| **MCMF**              | Min-cost max-flow using SPFA/Dijkstra               | `O(F * E * logV)`         | `O(V + E)`       |
-| **Boykov-Kolmogorov** | Augmenting paths via search trees (good for vision) | `O(n^2)` (practical fast) | `O(V + E)`       |
+The API algorithm values are `dinic`, `edmonds_karp`, `goldberg_tarjan`, `mcmf`, and `bk`.
+
+| API value | Implementation in this repository | Time complexity | Space complexity |
+| --- | --- | --- | --- |
+| `dinic` | Dinic level graph with blocking-flow DFS | `O(V^2 E)` worst case | `O(V + E)` |
+| `edmonds_karp` | Edmonds-Karp with a dense capacity matrix; BFS scans all vertices | `O(V^3 E)` worst case for this matrix-based implementation | `O(V^2)` |
+| `goldberg_tarjan` | Push-relabel with dense capacity and flow matrices | `O(V^2 E)` worst-case upper bound | `O(V^2)` |
+| `mcmf` | Successive shortest augmenting paths using Bellman-Ford; each input edge gets cost 1 | `O(F V E)` | `O(V + E)` |
+| `bk` | Custom source/sink tree-growth and adoption implementation inspired by Boykov-Kolmogorov | No established worst-case bound; source comment gives a rough practical estimate of `O(E F)` | `O(V^2 + E)` |
+
+`V` is the number of vertices, `E` the number of input edges, and `F` the integer max-flow value. These bounds describe the core algorithms, not JSON output formatting. The project implements max-flow algorithms, not a separate min-cut solver; the API reports flow values and edge flows, but does not return a cut partition.
 
 ---
 
@@ -109,26 +94,25 @@ npm run dev
 ```bash
 internet-packet-simulator/
 ├── backend/
+│   ├── main.cpp
 │   ├── dinic.cpp
 │   ├── edmonds_karp.cpp
 │   ├── goldberg_tarjan.cpp
 │   ├── mcmf.cpp
 │   ├── boykov_kolmogorov.cpp
 │   ├── *.h
-├── bin/                 # Compiled binaries
-│   ├── dinic
-│   ├── edmonds_karp
-│   ├── goldberg_tarjan
-│   ├── mcmf
-│   └── boykov_kolmogorov
-├── server/
-│   └── server.py
+├── server.py
+├── requirements.txt
+├── Dockerfile
 ├── frontend/
 │   ├── src/
-│   ├── public/
 │   ├── index.html
 │   └── vite.config.js
 ```
+
+Tailwind is not enabled: its CSS directives were commented out. The unused Tailwind, PostCSS, and Autoprefixer setup has been removed; the app keeps its custom `RouterGraph.css` styles.
+
+Dependabot opens weekly frontend dependency PRs for minor and patch updates. The CI workflow runs the frontend test/build and compiled C++ solver/API tests on Linux and Windows for every push and pull request. In GitHub repository settings, enable **Allow auto-merge** and require `verify (ubuntu-latest)` and `verify (windows-latest)` on `main` before relying on Dependabot auto-merge.
 
 ---
 

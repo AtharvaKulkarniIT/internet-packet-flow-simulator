@@ -103,7 +103,7 @@ function RouterGraph() {
       inputText += `${edge[0]} ${edge[1]} ${edge[2]}\n`;
     });
 
-    axios.post('http://localhost:5000/run-algo', { algo, input: inputText })
+    axios.post('/run-algo', { algo, input: inputText })
       .then(res => {
         try {
           const outputData = JSON.parse(res.data.output);
