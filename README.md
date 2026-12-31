@@ -56,7 +56,7 @@ Build and run the complete app (frontend, API, and Linux solver) in one containe
 
 ```bash
 docker build -t internet-packet-flow-simulator .
-docker run --rm -p 5000:5000 internet-packet-flow-simulator
+docker run --rm -p 5000:10000 internet-packet-flow-simulator
 ```
 
 Open `http://localhost:5000`.

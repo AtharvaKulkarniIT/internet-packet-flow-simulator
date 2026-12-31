@@ -26,6 +26,6 @@ RUN mkdir -p backend
 COPY --from=solver-build /out/flow_solver ./backend/flow_solver
 COPY --from=frontend-build /app/frontend/dist ./frontend/dist
 ENV HOST=0.0.0.0
-ENV PORT=5000
-EXPOSE 5000
-CMD ["waitress-serve", "--listen=0.0.0.0:5000", "server:app"]
+ENV PORT=10000
+EXPOSE 10000
+CMD ["sh", "-c", "waitress-serve --listen=${HOST:-0.0.0.0}:${PORT:-10000} server:app"]
