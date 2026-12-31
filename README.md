@@ -110,10 +110,6 @@ internet-packet-simulator/
 │   └── vite.config.js
 ```
 
-Tailwind is not enabled: its CSS directives were commented out. The unused Tailwind, PostCSS, and Autoprefixer setup has been removed; the app keeps its custom `RouterGraph.css` styles.
-
-Dependabot opens weekly frontend dependency PRs for minor and patch updates. The CI workflow runs the frontend test/build and compiled C++ solver/API tests on Linux and Windows for every push and pull request. In GitHub repository settings, enable **Allow auto-merge** and require `verify (ubuntu-latest)` and `verify (windows-latest)` on `main` before relying on Dependabot auto-merge.
-
 ---
 
 ![Goldberg-Tarjan](https://drive.google.com/uc?export=view\&id=1EO94TVLGvs_zFypz4iOCCLIHQD0z7iFZ)
